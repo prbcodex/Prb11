@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08050a">
+  <meta name="description" content="A little something made with love.">
+  <title>For Someone Special</title>
+  <style>
+    :root { color-scheme: dark; --pink:#ff78ad; --soft:#ffc0d8; --bg:#08050a; }
+    * { box-sizing:border-box; }
+    html,body { margin:0; min-height:100%; background:var(--bg); color:#fff; font-family:Georgia,"Times New Roman",serif; }
+    body { min-height:100svh; overflow:hidden; }
+    .stage { min-height:100svh; display:grid; place-items:center; padding:22px; position:relative; isolation:isolate; background:radial-gradient(ellipse at 50% 45%,#2a0b1c 0%,#120811 42%,#08050a 78%); }
+    .stage::before,.stage::after { content:""; position:absolute; width:min(82vw,720px); aspect-ratio:1; border-radius:50%; filter:blur(70px); opacity:.2; z-index:-1; pointer-events:none; }
+    .stage::before { background:#9e174d; top:-38%; left:-26%; }
+    .stage::after { background:#54205d; bottom:-48%; right:-27%; }
+    .intro { width:min(100%,520px); text-align:center; display:flex; flex-direction:column; align-items:center; gap:20px; padding:30px 20px; animation:appear 1.2s ease both; }
+    .eyebrow { color:#f39abe; letter-spacing:.32em; text-transform:uppercase; font:11px/1.4 system-ui,sans-serif; }
+    h1 { font-size:clamp(34px,8vw,58px); line-height:1.05; font-weight:400; margin:0; color:#ffe5ef; text-shadow:0 0 32px #fa579366; }
+    .sub { color:#c9aab8; font:14px/1.7 system-ui,sans-serif; margin:0; max-width:320px; }
+    .heart-mark { color:#ff85b2; font-size:54px; line-height:1; filter:drop-shadow(0 0 18px #ff398b99); animation:beat 1.2s ease-in-out infinite; }
+    .open { border:1px solid #e78bad88; border-radius:999px; padding:14px 27px; color:#ffe6ef; background:linear-gradient(135deg,#6f1c42aa,#311127cc); font:13px system-ui,sans-serif; letter-spacing:.12em; cursor:pointer; box-shadow:0 0 30px #e6418230,inset 0 0 18px #ffbdd014; transition:transform .2s,border-color .2s,box-shadow .2s; }
+    .open:active { transform:scale(.97); }
+    .open:hover { border-color:#ffc0d8; box-shadow:0 0 38px #e6418255; }
+    .music-pick { display:flex; flex-direction:column; align-items:center; gap:8px; color:#9f8290; font:11px system-ui,sans-serif; }
+    .music-pick label { border-bottom:1px solid #956074; color:#e5afc4; cursor:pointer; padding:4px 2px; }
+    .music-pick input { display:none; }
+    .music-name { max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .viewer { width:min(100%,720px); display:none; flex-direction:column; align-items:center; gap:14px; animation:appear .7s ease both; }
+    .viewer.visible { display:flex; }
+    .screen { width:100%; line-height:0; position:relative; overflow:hidden; background:#000; border:1px solid #ef8eb522; box-shadow:0 20px 80px #000b,0 0 45px #e6387d20; }
+    video { display:block; width:100%; height:auto; aspect-ratio:720/704; background:#000; object-fit:contain; }
+    .tools { width:100%; display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:10px; }
+    .tool { border:1px solid #71425a; background:#1d0d19cc; color:#eac6d4; border-radius:999px; padding:9px 15px; font:12px system-ui,sans-serif; cursor:pointer; }
+    .tool:active { transform:scale(.98); }
+    .hint { min-height:16px; margin:0; color:#9f8290; font:11px system-ui,sans-serif; text-align:center; }
+    @keyframes beat { 0%,100%{transform:scale(1)} 12%{transform:scale(1.14)} 24%{transform:scale(1)} 38%{transform:scale(1.08)} 52%{transform:scale(1)} }
+    @keyframes appear { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+    @media (min-width:760px) { .viewer { width:min(80vw,720px); } }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; scroll-behavior:auto!important; } }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <section class="intro" id="intro" aria-label="Opening screen">
+      <div class="eyebrow">A little something</div>
+      <div class="heart-mark" aria-hidden="true">♥</div>
+      <h1>For someone<br>special</h1>
+      <p class="sub">A small moment, made with a lot of feeling.</p>
+      <button class="open" id="openButton" type="button">TAP TO OPEN&nbsp; ♥</button>
+      <div class="music-pick">
+        <label for="musicFile">＋ Add background music</label>
+        <input id="musicFile" type="file" accept="audio/*">
+        <span class="music-name" id="musicName">Choose an audio file from your device</span>
+      </div>
+    </section>
+
+    <section class="viewer" id="viewer" aria-label="ASCII heart animation">
+      <div class="screen">
+        <video id="heartVideo" playsinline preload="auto">
+          <source src="assets/heart.mp4" type="video/mp4">
+          Your browser does not support HTML video.
+        </video>
+      </div>
+      <div class="tools">
+        <button class="tool" id="playButton" type="button">Pause animation</button>
+        <button class="tool" id="soundButton" type="button">Play music</button>
+        <button class="tool" id="restartButton" type="button">Replay</button>
+      </div>
+      <p class="hint" id="hint">The original 23.8-second animation is playing.</p>
+    </section>
+  </main>
+  <audio id="backgroundMusic" loop preload="none"></audio>
+  <script>
+    const intro = document.getElementById('intro');
+    const viewer = document.getElementById('viewer');
+    const video = document.getElementById('heartVideo');
+    const music = document.getElementById('backgroundMusic');
+    const openButton = document.getElementById('openButton');
+    const playButton = document.getElementById('playButton');
+    const soundButton = document.getElementById('soundButton');
+    const restartButton = document.getElementById('restartButton');
+    const musicFile = document.getElementById('musicFile');
+    const musicName = document.getElementById('musicName');
+    const hint = document.getElementById('hint');
+    let musicUrl = null;
+    let opened = false;
+
+    musicFile.addEventListener('change', () => {
+      const file = musicFile.files && musicFile.files[0];
+      if (!file) return;
+      if (musicUrl) URL.revokeObjectURL(musicUrl);
+      musicUrl = URL.createObjectURL(file);
+      music.src = musicUrl;
+      musicName.textContent = file.name;
+      hint.textContent = 'Music selected. Tap the sound button if it does not start automatically.';
+    });
+
+    openButton.addEventListener('click', async () => {
+      if (opened) return;
+      opened = true;
+      intro.hidden = true;
+      viewer.classList.add('visible');
+      try {
+        await video.play();
+        playButton.textContent = 'Pause animation';
+      } catch (err) {
+        hint.textContent = 'Tap the video or Replay to start the animation.';
+      }
+      if (music.src) {
+        try {
+          await music.play();
+          soundButton.textContent = 'Pause music';
+        } catch (err) {
+          soundButton.textContent = 'Play music';
+        }
+      }
+    });
+
+    playButton.addEventListener('click', async () => {
+      if (video.paused) {
+        try { await video.play(); playButton.textContent = 'Pause animation'; }
+        catch (err) { hint.textContent = 'Your browser could not start playback.'; }
+      } else {
+        video.pause();
+        playButton.textContent = 'Play animation';
+      }
+    });
+
+    soundButton.addEventListener('click', async () => {
+      if (!music.src) {
+        hint.textContent = 'Add a music file on the opening screen first.';
+        return;
+      }
+      if (music.paused) {
+        try { await music.play(); soundButton.textContent = 'Pause music'; }
+        catch (err) { hint.textContent = 'Your browser could not start the music.'; }
+      } else {
+        music.pause();
+        soundButton.textContent = 'Play music';
+      }
+    });
+
+    restartButton.addEventListener('click', async () => {
+      video.currentTime = 0;
+      try { await video.play(); playButton.textContent = 'Pause animation'; }
+      catch (err) { hint.textContent = 'Tap Play animation to begin again.'; }
+    });
+
+    video.addEventListener('ended', () => { playButton.textContent = 'Replay animation'; });
+    window.addEventListener('pagehide', () => { if (musicUrl) URL.revokeObjectURL(musicUrl); });
+  </script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+out/
+stills/
+__pycache__/
+*.py[cod]
+public/assets/heart.mp4
