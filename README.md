@@ -5,7 +5,8 @@ A Java + HTML web experience that plays the animation rendered from the original
 ## Project files
 
 - `heart_ascii.py`: original Python animation source, preserved unchanged.
-- `index.html`: responsive opening screen, animation player, replay/pause controls, and optional local background music selection.
+- `public/index.html`: deployed responsive opening screen, animation player, replay/pause controls, and optional local background music selection.
+- `index.html`: matching root preview copy of the page.
 - `src/main/java/HeartAsciiServer.java`: dependency-free Java 17+ HTTP server with byte-range support for video playback.
 - `requirements.txt`: Python renderer dependencies.
 - `run.sh` and `run.bat`: local launch scripts.
